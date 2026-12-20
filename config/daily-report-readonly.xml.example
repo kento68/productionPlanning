@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ================================================== -->
+<!-- 樹脂・ゴム成形日報の参照専用JNDI。各アプリに必要なResourceだけ追加する。 -->
+<!-- !!! 既存の jdbc/jsp を置換しない。資格情報はサーバー側だけで管理。 -->
+<!-- ================================================== -->
+<Context>
+  <Resource name="jdbc/dailyReportResin" auth="Container"
+            type="javax.sql.DataSource" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory"
+            driverClassName="com.mysql.cj.jdbc.Driver"
+            url="jdbc:mysql://127.0.0.1:3307/dailymoldingwork?useUnicode=true&amp;characterEncoding=UTF-8&amp;serverTimezone=Asia/Tokyo"
+            username="[READ_ONLY_USER]" password="${DB_PASSWORD}"
+            initialSize="1" maxActive="3" maxIdle="2" minIdle="0"
+            testOnBorrow="true" validationQuery="SELECT 1" />
+  <!-- 滋賀ゴムのアプリContextだけに追加。樹脂には不要。 -->
+  <Resource name="jdbc/dailyReportRubber" auth="Container"
+            type="javax.sql.DataSource" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory"
+            driverClassName="com.mysql.cj.jdbc.Driver"
+            url="jdbc:mysql://127.0.0.1:3307/dailymoldingworkg?useUnicode=true&amp;characterEncoding=UTF-8&amp;serverTimezone=Asia/Tokyo"
+            username="[READ_ONLY_USER]" password="${DB_PASSWORD}"
+            initialSize="1" maxActive="3" maxIdle="2" minIdle="0"
+            testOnBorrow="true" validationQuery="SELECT 1" />
+</Context>

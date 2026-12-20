@@ -1,0 +1,14 @@
+# Tomcat起動時のJavaシステムプロパティ（-Dキー=値）、または同名の環境変数で指定する。
+# このファイルは説明用。WARが自動読込するファイルではない。
+# 実DB名が未定のため品番連携は初期無効。ユーザー参照は既存の既定値を継承する。
+PRODUCTION_USER_SCHEMA=user_master
+PRODUCTION_USER_TABLE=users
+PRODUCTION_PARTS_ENABLED=false
+PRODUCTION_PARTS_SCHEMA=dailymoldingworkg
+PRODUCTION_PARTS_TABLE=partnumbermaster
+PRODUCTION_PARTS_ID=id
+PRODUCTION_PARTS_NUMBER=partnumber
+PRODUCTION_PARTS_NAME=partname
+PRODUCTION_PARTS_CAVITIES=takenumber
+# 任意：既存マスタが別サーバーの場合はjdbc/masterをTomcatへ追加する。
+# PRODUCTION_MASTER_JNDI=jdbc/master

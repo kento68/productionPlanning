@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 開発用 /productionPlanning_tomcat の設定例。3工場の本番Contextは各工場用の設定例を使用する。 -->
+<!-- DB_HOST・DB_PORT・SET_LOCALLY を環境に合わせて設定し、既存の稼働Contextを無断で上書きしない。 -->
+<Context docBase="." reloadable="true">
+  <!-- 工場コードは画面入力では切り替えず、接続先の計画DBと固定で対応させる。 -->
+  <Environment name="PRODUCTION_FACTORY" value="shiga" type="java.lang.String" override="false" />
+  <Environment name="PRODUCTION_MASTER_JNDI" value="jdbc/users" type="java.lang.String" override="false" />
+  <Environment name="PRODUCTION_AUTO_IMPORT_MINUTES" value="0" type="java.lang.String" override="false" />
+  <!-- 計画DB。既存日報アプリと同じJNDI名 jdbc/jsp を使う。 -->
+  <Resource
+    name="jdbc/jsp"
+    auth="Container"
+    type="javax.sql.DataSource"
+    driverClassName="com.mysql.cj.jdbc.Driver"
+    url="jdbc:mysql://${DB_HOST}:DB_PORT/production_schedule_shiga?characterEncoding=UTF-8&amp;connectionTimeZone=%2B09:00&amp;forceConnectionTimeZoneToSession=true"
+    username="SET_LOCALLY"
+    password="${DB_PASSWORD}"
+    maxTotal="10"
+    maxIdle="3"
+    maxWaitMillis="10000"
+    testOnBorrow="true"
+    validationQuery="SELECT 1"
+  />
+  <!-- ユーザー情報は既存マスタを読取専用で共用する。 -->
+  <Resource
+    name="jdbc/users"
+    auth="Container"
+    type="javax.sql.DataSource"
+    driverClassName="com.mysql.cj.jdbc.Driver"
+    url="jdbc:mysql://${DB_HOST}:DB_PORT/user_master?characterEncoding=UTF-8"
+    username="SET_LOCALLY"
+    password="${DB_PASSWORD}"
+    maxTotal="10"
+    maxIdle="3"
+    maxWaitMillis="10000"
+    defaultReadOnly="true"
+    testOnBorrow="true"
+    validationQuery="SELECT 1"
+  />
+  <!-- 品番・成形条件マスタは計画DBと分け、既存のマスタDBに接続する。 -->
+  <Resource
+    name="jdbc/factoryMaster"
+    auth="Container"
+    type="javax.sql.DataSource"
+    driverClassName="com.mysql.cj.jdbc.Driver"
+    url="jdbc:mysql://${DB_HOST}:DB_PORT/factory_part_master?characterEncoding=UTF-8"
+    username="SET_LOCALLY"
+    password="${DB_PASSWORD}"
+    maxTotal="10"
+    maxIdle="3"
+    maxWaitMillis="10000"
+    testOnBorrow="true"
+    validationQuery="SELECT 1"
+  />
+  <CookieProcessor sameSiteCookies="lax" />
+</Context>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 工場別の外部Context。Tomcatではこのファイル名でconf/Catalina/localhostに配置する。 -->
+<!-- conf/Catalina/localhost/productionPlanning_yamaguchi.xml として配置。
+     WARは webapps/productionPlanning_yamaguchi.war。パスはファイル名で決定する。
+     DB_HOST・DB_PORT・SET_LOCALLY は必ず実際の環境に設定してから使用。 -->
+<Context reloadable="false">
+  <!-- 電子日報自動同期：滋賀は標準ON、山口は未実装のためOFF。接続資格情報とproductsの承認条件は運用前に確認。 -->
+  <Environment name="PP_ACTUAL_SYNC_ENABLED" value="false" type="java.lang.String" override="false" />
+  <Environment name="PP_ACTUAL_SOURCES" value="" type="java.lang.String" override="false" />
+  <Environment name="PP_ACTUAL_SYNC_INTERVAL_MINUTES" value="15" type="java.lang.String" override="false" />
+  <Environment name="PRODUCTION_FACTORY" value="yamaguchi" type="java.lang.String" override="false" />
+  <Environment name="PRODUCTION_MASTER_JNDI" value="jdbc/users" type="java.lang.String" override="false" />
+  <Environment name="PRODUCTION_AUTO_IMPORT_MINUTES" value="0" type="java.lang.String" override="false" />
+  <!-- CSV出力：省略時はWindows=. / Linux(Raspberry Pi)=/var/samba/Data_Transfer/ProductionPlanning_tomcat/Download_Files -->
+  <!-- OS既定から変更する場合、以下の行のコメントを外し、そのサーバー上の絶対パスを設定する。 -->
+  <!-- <Environment name="PRODUCTION_CSV_EXPORT_DIR" value="." type="java.lang.String" override="false" /> -->
+
+  <Resource
+    name="jdbc/jsp"
+    auth="Container"
+    type="javax.sql.DataSource"
+    driverClassName="com.mysql.cj.jdbc.Driver"
+    url="jdbc:mysql://${DB_HOST}:DB_PORT/production_schedule_yamaguchi?characterEncoding=UTF-8&amp;connectionTimeZone=%2B09:00&amp;forceConnectionTimeZoneToSession=true"
+    username="SET_LOCALLY"
+    password="${DB_PASSWORD}"
+    maxTotal="20"
+    maxIdle="5"
+    maxWaitMillis="10000"
+    testOnBorrow="true"
+    validationQuery="SELECT 1"
+  />
+  <!-- 既存ユーザーマスタはSELECTのみ。計画DBとは別接続にする。 -->
+  <Resource
+    name="jdbc/users"
+    auth="Container"
+    type="javax.sql.DataSource"
+    driverClassName="com.mysql.cj.jdbc.Driver"
+    url="jdbc:mysql://${DB_HOST}:DB_PORT/user_master?characterEncoding=UTF-8"
+    username="SET_LOCALLY"
+    password="${DB_PASSWORD}"
+    maxTotal="5"
+    maxIdle="2"
+    maxWaitMillis="10000"
+    defaultReadOnly="true"
+  />
+  <!-- 提供された2つの共通マスタ専用。接続ユーザーに両DBのSELECT/INSERT/UPDATE権限が必要。 -->
+  <Resource
+    name="jdbc/factoryMaster"
+    auth="Container"
+    type="javax.sql.DataSource"
+    driverClassName="com.mysql.cj.jdbc.Driver"
+    url="jdbc:mysql://${DB_HOST}:DB_PORT/factory_part_master?characterEncoding=UTF-8"
+    username="SET_LOCALLY"
+    password="${DB_PASSWORD}"
+    maxTotal="5"
+    maxIdle="2"
+    maxWaitMillis="10000"
+  />
+  <CookieProcessor sameSiteCookies="lax" />
+</Context>
